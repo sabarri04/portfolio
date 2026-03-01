@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabarrinath S | AKIRA_OVERRIDE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #050000;
+            color: #fff;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* CRT Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.08), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        /* Screen Flicker */
+        @keyframes flicker {
+            0% {
+                opacity: 0.95;
+            }
+
+            5% {
+                opacity: 0.85;
+            }
+
+            10% {
+                opacity: 0.95;
+            }
+
+            15% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .flicker-screen {
+            animation: flicker 4s infinite;
+        }
+
+        /* RGB Glitch Effect for Main Title (Red Shifted) */
+        .glitch-text {
+            position: relative;
+            color: white;
+            font-size: 5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px #f00;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050000;
+        }
+
+        .glitch-text::before {
+            left: 3px;
+            text-shadow: -2px 0 #ff5500;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -3px;
+            text-shadow: -2px 0 #ff0000;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% {
+                clip: rect(15px, 9999px, 81px, 0);
+            }
+
+            20% {
+                clip: rect(74px, 9999px, 11px, 0);
+            }
+
+            40% {
+                clip: rect(100px, 9999px, 111px, 0);
+            }
+
+            60% {
+                clip: rect(35px, 9999px, 2px, 0);
+            }
+
+            80% {
+                clip: rect(12px, 9999px, 76px, 0);
+            }
+
+            100% {
+                clip: rect(93px, 9999px, 44px, 0);
+            }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% {
+                clip: rect(65px, 9999px, 100px, 0);
+            }
+
+            20% {
+                clip: rect(12px, 9999px, 60px, 0);
+            }
+
+            40% {
+                clip: rect(80px, 9999px, 120px, 0);
+            }
+
+            60% {
+                clip: rect(2px, 9999px, 45px, 0);
+            }
+
+            80% {
+                clip: rect(45px, 9999px, 80px, 0);
+            }
+
+            100% {
+                clip: rect(110px, 9999px, 10px, 0);
+            }
+        }
+
+        /* Cyberpunk Angled Containers */
+        .cyber-box {
+            position: relative;
+            background: rgba(20, 5, 5, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 2rem;
+            clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px));
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .cyber-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #f00, transparent);
+        }
+
+        .cyber-box:hover {
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            border-color: #ff5500;
+            transform: translateY(-5px);
+        }
+
+        /* Glowing accents */
+        .neon-text-red {
+            text-shadow: 0 0 8px #f00, 0 0 20px #f00;
+        }
+
+        .neon-text-orange {
+            text-shadow: 0 0 8px #ff5500, 0 0 20px #ff5500;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #f00;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff5500;
+        }
+    </style>
+</head>
+
+<body class="flicker-screen selection:bg-red-600 selection:text-white">
+
+    <div class="scanlines"></div>
+    <canvas id="hyperspeed" class="fixed inset-0 z-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative z-10 flex flex-col items-center px-4 py-20 space-y-20 max-w-6xl mx-auto">
+
+        <header class="w-full text-center relative mt-10">
+            <h1 class="glitch-text text-5xl md:text-8xl mb-2" data-text="SABARRINATH S">SABARRINATH S</h1>
+            <div
+                class="inline-block bg-red-900/30 border border-red-500 text-red-400 px-6 py-2 mt-4 text-xl tracking-[0.3em] uppercase shadow-[0_0_15px_#f00] animate-pulse">
+                SysAdmin // Security_Operative // Analyst
+            </div>
+            <p
+                class="text-gray-300 text-lg md:text-xl mt-8 max-w-3xl mx-auto border-l-4 border-orange-500 pl-4 text-left bg-black/60 p-4">
+                > EXECUTING PROFILE_PROTOCOL...<br>
+                > SPECIALIZATION: Network Security, Ethical Hacking, Digital Forensics.<br>
+                > STATUS: Adaptable, disciplined, and committed to secure, impactful solutions.
+            </p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 w-full">
+
+            <section class="cyber-box group">
+                <h2 class="text-3xl text-orange-500 font-bold mb-6 border-b border-orange-500/50 pb-2 neon-text-orange decrypt-text"
+                    data-value="SYS.TECH_ARSENAL">0101010101010101</h2>
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-red-400 text-xl mb-2">> LANGUAGES</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-black border border-red-500/50 px-3 py-1 text-sm text-red-300">Python</span>
+                            <span class="bg-black border border-red-500/50 px-3 py-1 text-sm text-red-300">C</span>
+                            <span class="bg-black border border-red-500/50 px-3 py-1 text-sm text-red-300">Java</span>
+                            <span class="bg-black border border-red-500/50 px-3 py-1 text-sm text-red-300">SQL</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-red-400 text-xl mb-2">> FORENSIC_&_SEC_TOOLS</h3>
+                        <p class="text-gray-300 leading-relaxed text-sm">
+                            Wireshark // Nmap // Hydra // Burp Suite // Hex Editor // Autopsy // FTK Imager // Hashcat
+                            // Metasploit // Volatility // SQLMap // Recon-ng
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cyber-box group">
+                <h2 class="text-3xl text-red-500 font-bold mb-6 border-b border-red-500/50 pb-2 neon-text-red decrypt-text"
+                    data-value="SYS.FIELD_EXP">0101010101010101</h2>
+                <div class="space-y-6">
+                    <div
+                        class="relative pl-6 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-orange-500">
+                        <h4 class="text-2xl text-white">Cyber Security Intern</h4>
+                        <h5 class="text-orange-400">Corizo</h5>
+                        <p class="text-red-500 text-sm mb-2">> Jan 2025 - March 2025</p>
+                        <p class="text-gray-300 text-sm">Completed hands-on training in Cyber Security fundamentals.
+                            Gained practical knowledge of Information Security Concepts and Operating Systems.</p>
+                    </div>
+
+                    <div
+                        class="relative pl-6 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-orange-500">
+                        <h4 class="text-2xl text-white">Cyber Security Intern</h4>
+                        <h5 class="text-orange-400">Cyber Crime Police Station, Kottayam</h5>
+                        <p class="text-red-500 text-sm mb-2">> Sept 2025 - Oct 2025</p>
+                        <p class="text-gray-300 text-sm">Supported digital evidence handling. Utilized forensic tools
+                            (Tableau TD3) to create authenticated data replicas while maintaining evidence integrity.
+                        </p>
+                    </div>
+
+                    <div
+                        class="relative pl-6 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-orange-500">
+                        <h4 class="text-2xl text-white">SDE Intern</h4>
+                        <h5 class="text-orange-400">Bluestock Fintech</h5>
+                        <p class="text-red-500 text-sm mb-2">> June 2025 - July 2025</p>
+                        <p class="text-gray-300 text-sm">Selected for competitive SDE program. Gained practical exposure
+                            to modern development workflows and remote coordination.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <section class="cyber-box w-full warp-trigger">
+            <h2 class="text-3xl text-orange-500 font-bold mb-8 border-b border-orange-500/50 pb-2 neon-text-orange decrypt-text"
+                data-value="SYS.DEPLOYED_OPS">0101010101010101</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div
+                    class="bg-black/60 border border-red-900 p-5 hover:border-red-500 transition-colors relative overflow-hidden group">
+                    <div
+                        class="absolute inset-0 bg-red-500/10 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300">
+                    </div>
+                    <h4 class="text-xl text-red-400 font-bold mb-2 relative z-10">Job Listing Scraper</h4>
+                    <p class="text-gray-300 text-sm relative z-10">Robust web scraping tool using Python, Requests, and
+                        BeautifulSoup for real-time extraction.</p>
+                </div>
+
+                <div
+                    class="bg-black/60 border border-red-900 p-5 hover:border-orange-500 transition-colors relative overflow-hidden group">
+                    <div
+                        class="absolute inset-0 bg-orange-500/10 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300">
+                    </div>
+                    <h4 class="text-xl text-orange-400 font-bold mb-2 relative z-10">IPO Web App</h4>
+                    <p class="text-gray-300 text-sm relative z-10">Full-stack system with separate backend/client apps
+                        for seamless IPO management workflows.</p>
+                </div>
+
+                <div
+                    class="bg-black/60 border border-red-900 p-5 hover:border-red-500 transition-colors relative overflow-hidden group">
+                    <div
+                        class="absolute inset-0 bg-red-500/10 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300">
+                    </div>
+                    <h4 class="text-xl text-red-400 font-bold mb-2 relative z-10">CrediTrack Platform</h4>
+                    <p class="text-gray-300 text-sm relative z-10">Desktop-based Bank Management System in Java
+                        implementing core banking functionalities.</p>
+                </div>
+
+                <div
+                    class="bg-black/60 border border-red-900 p-5 hover:border-orange-500 transition-colors relative overflow-hidden group">
+                    <div
+                        class="absolute inset-0 bg-orange-500/10 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-300">
+                    </div>
+                    <h4 class="text-xl text-orange-400 font-bold mb-2 relative z-10">Deadlock: The Game</h4>
+                    <p class="text-gray-300 text-sm relative z-10">An immersive, high-stakes tactical simulation.
+                        Engineered custom mechanics and interactive environments for a seamless player experience.</p>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- 1. DECRYPTION TEXT EFFECT ---
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
+        const decrypters = document.querySelectorAll('.decrypt-text');
+
+        decrypters.forEach(element => {
+            let iterations = 0;
+            const targetText = element.dataset.value;
+            const interval = setInterval(() => {
+                element.innerText = targetText.split("")
+                    .map((letter, index) => {
+                        if (index < iterations) return targetText[index];
+                        return letters[Math.floor(Math.random() * letters.length)];
+                    }).join("");
+                if (iterations >= targetText.length) clearInterval(interval);
+                iterations += 1 / 3;
+            }, 30);
+        });
+
+        // --- 2. AKIRA HYPERSPEED CANVAS ---
+        const canvas = document.getElementById('hyperspeed');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        let mouseX = 0;
+        let mouseY = 0;
+        let baseSpeed = 8; // Faster base speed for Akira feel
+        let currentSpeed = baseSpeed;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - width / 2) * 0.5;
+            mouseY = (e.clientY - height / 2) * 0.5;
+        });
+
+        const warpTrigger = document.querySelector('.warp-trigger');
+        warpTrigger.addEventListener('mouseenter', () => currentSpeed = 45); // Extreme warp
+        warpTrigger.addEventListener('mouseleave', () => currentSpeed = baseSpeed);
+
+        class Star {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = (Math.random() - 0.5) * width * 2;
+                this.y = (Math.random() - 0.5) * height * 2;
+                this.z = Math.random() * width;
+                this.pz = this.z;
+
+                // Akira Color Palette: Bright Reds, Oranges, and deep crimson
+                const akiraColors = [
+                    '255, 0, 0',       // Pure Red
+                    '255, 69, 0',      // Red-Orange
+                    '255, 140, 0',     // Dark Orange
+                    '220, 20, 60'      // Crimson
+                ];
+                this.color = akiraColors[Math.floor(Math.random() * akiraColors.length)];
+            }
+            update(speed) {
+                this.z -= speed;
+                if (this.z < 1) {
+                    this.reset();
+                    this.z = width;
+                    this.pz = this.z;
+                }
+            }
+            draw() {
+                let cx = width / 2 + mouseX;
+                let cy = height / 2 + mouseY;
+
+                let sx = (this.x / this.z) * width + cx;
+                let sy = (this.y / this.z) * height + cy;
+                let px = (this.x / this.pz) * width + cx;
+                let py = (this.y / this.pz) * height + cy;
+                this.pz = this.z;
+
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(sx, sy);
+
+                ctx.strokeStyle = `rgba(${this.color}, ${1 - this.z / width})`;
+                // Thicker lines for the Akira aesthetic
+                ctx.lineWidth = (1 - this.z / width) * 5;
+                ctx.stroke();
+            }
+        }
+
+        for (let i = 0; i < 700; i++) stars.push(new Star());
+
+        function animate() {
+            // Darker trail fade to make the reds pop harder
+            ctx.fillStyle = 'rgba(5, 0, 0, 0.5)';
+            ctx.fillRect(0, 0, width, height);
+
+            stars.forEach(star => {
+                star.update(currentSpeed);
+                star.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>
